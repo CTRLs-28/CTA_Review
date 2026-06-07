@@ -1,0 +1,51 @@
+{
+  "_comment": "CTA合同审核修订配置模板。使用 apply_revisions.py 时，复制此文件并根据审核结论填充修订内容。",
+  "_usage": "python scripts/apply_revisions.py <合同.docx> <此配置文件.json> [输出.docx]",
+  "_executor": "OOXML renderer. 直接修改 document.xml/comments.xml 以生成 Word 修订痕迹和批注。",
+
+  "author": "Legal",
+  "date": "2026-06-03T00:00:00Z",
+
+  "tracked_changes": [
+    {
+      "_comment": "replace: 替换段落中的最小原文片段。仅替换一个词时，old/new 只填该词，不填整句。",
+      "type": "replace",
+      "anchor": "用于定位段落的唯一锚文本（取该段落中能找到的唯一文本片段，10-20字即可）",
+      "old": "需要替换的原文片段",
+      "new": "替换后的新文本",
+      "nth": 1
+    },
+    {
+      "_comment": "delete: 通过 replace + 空 new 实现删除。仅删除不利或重复内容，删除后如合同仍通顺，不另行补写。",
+      "type": "replace",
+      "anchor": "用于定位段落的唯一锚文本",
+      "old": "需要删除的原文片段",
+      "new": "",
+      "nth": 1
+    },
+    {
+      "_comment": "insert_after: 仅用于在锚点段落后新增自然段。句内增加限定语时，不用 insert_after，应改用局部 replace。",
+      "type": "insert_after",
+      "anchor": "用于定位前一自然段的唯一锚文本",
+      "text": "新增段落内容",
+      "nth": 1
+    },
+    {
+      "_comment": "句内插入示例：将 old 设为最小承载短语，new 设为 old + 需要插入的限定语。",
+      "type": "replace",
+      "anchor": "如：保险不足额相关段落中的唯一锚文本",
+      "old": "如申办方投保的保险不能满足",
+      "new": "受制于本协议赔偿条款的约定，如申办方投保的保险不能满足",
+      "nth": 1
+    }
+  ],
+
+  "comments": [
+    {
+      "_comment": "批注：在锚文本处添加 Word 批注；若源文件已有批注，执行器应追加而非覆盖。",
+      "anchor": "批注所指向的文本",
+      "text": "批注内容",
+      "nth": 1
+    }
+  ]
+}

@@ -1,0 +1,8 @@
+__pycache__/
+*.pyc
+*.pyo
+*.tmp
+*.bak
+*.doc
+*.docx
+*.json.tmp
