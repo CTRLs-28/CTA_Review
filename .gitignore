@@ -1,8 +1,10 @@
-__pycache__/
-*.pyc
-*.pyo
+*.docx
+*.doc
 *.tmp
 *.bak
-*.doc
-*.docx
-*.json.tmp
+__pycache__/
+*.pyc
+*_preview.html
+*_review_config.json
+*_revision_config.json
+*_revisions.json

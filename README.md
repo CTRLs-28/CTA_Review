@@ -9,8 +9,8 @@
 适用于：
 
 - 临床试验协议/CTA 审核。
-- 从申办方视角审查 CTA；如需从研究机构方/CRO方视角调整，需要先调整默认角色定位。
-- 审核赔偿、保险、受试者损害、人类遗传资源、保密、数据权属、发表、付款、终止、资料保存、争议解决等核心条款。
+- 从申办者视角审查 CTA；如需从研究机构方/CRO方视角调整，需要先调整默认角色定位。
+- 审核赔偿、保险、试验参与者损害、人类遗传资源、保密、数据权属、发表、付款、终止、资料保存、研究机构及主要研究者义务、个人信息与数据治理、争议解决等核心条款。
 - 生成带 Word 修订痕迹和批注的 `.docx` 文件。
 
 不适用于：
@@ -20,14 +20,23 @@
 - 未经调整直接审核非临床试验类商业合同。
 - 自动接受、拒绝或删除源文件中已有的 Word 修订和批注。
 
+---
+## 2026.08.23 更新：
+
+- 依据2026年GCP增加相关数据治理、个人信息保护等要求，更新并统一各板块的术语和审核表述。
+- 修订规则强化最小颗粒度要求，以减少整句删除/新增造成的重复痕迹。
+- 新增 dry-run 预检和 HTML 修订预览，便于复核。
+- 精简 `SKILL.md` 和 `clause-reference.md` 的结构，减少内容重复。
+
+---
 ## 安装方式
 
 ### 方式一：从 GitHub 下载
 
-从 GitHub 下载或克隆本项目后，确保 Skill 文件夹内至少包含：
+从 GitHub 下载本项目后，将仓库中的 Skill 文件夹整理为至少包含以下文件：
 
 ```text
-CTA_Review/
+cta-review/
 ├── SKILL.md
 ├── README.md
 ├── clause-reference.md
@@ -37,42 +46,58 @@ CTA_Review/
     └── verify_docx.py
 ```
 
-### Codex 安装
+### 方式二：克隆仓库
 
-将整个 `CTA_Review` 文件夹复制到 Codex 的用户 skills 目录。例如：
+如果已安装 Git，可以使用以下命令克隆本仓库：
+
+```bash
+git clone https://github.com/CTRLs-28/CTA_Review.git cta-review
+```
+
+克隆完成后，进入仓库目录：
+
+```bash
+cd cta-review
+```
+
+确保仓库根目录内包含 `SKILL.md`、`README.md`、`clause-reference.md` 和 `scripts/` 目录。以下以 Codex 和 Claude/Claude Code 为例说明安装位置；其他支持用户级 skills 目录的 Agent，可按照其客户端的实际说明，将整个 `cta-review` 文件夹复制到对应目录。
+
+## 安装位置
+
+在 Codex 环境中，可将整个 `cta-review` 文件夹复制到用户 skills 目录：
 
 ```text
-%USERPROFILE%\.codex\skills\CTA_Review
+%USERPROFILE%\.codex\skills\cta-review
 ```
 
 macOS/Linux 可使用：
 
 ```text
-~/.codex/skills/CTA_Review
+~/.codex/skills/cta-review
 ```
 
-安装后，在 Codex 中可以直接引用或点选 `CTA_Review`，也可以直接提出：
+在 Claude / Claude Code 环境中，可将整个 `cta-review` 文件夹复制到该环境识别的用户 skills 目录。例如：
 
 ```text
-请使用 CTA_Review 审核这份临床试验合同，并生成带修订痕迹和批注的 Word 版本。
-```
-
-### Claude / Claude Code 安装
-
-如果你在 Claude 或 Claude Code 环境中使用 Skill，请将整个 `CTA_Review` 文件夹复制到该环境识别的用户 skills 目录。常见目录包括：
-
-```text
-~/.claude/skills/CTA_Review
+~/.claude/skills/cta-review
 ```
 
 部分本地代理环境可能使用：
 
 ```text
-%USERPROFILE%\.agents\skills\CTA_Review
+%USERPROFILE%\.agents\skills\cta-review
 ```
 
-不同 Claude/Claude Code 版本或本地代理配置可能略有差异，请以你的客户端实际说明或本机配置为准。核心原则是：`CTA_Review` 文件夹本身应作为一个完整 Skill 目录存在，且 `SKILL.md` 位于该文件夹根目录。
+不同 Claude/Claude Code 版本或本地代理配置可能略有差异，请以你的客户端实际说明或本机配置为准。核心原则是：`cta-review` 文件夹本身应作为一个完整 Skill 目录存在，且 `SKILL.md` 位于该文件夹根目录。GitHub 仓库名可以保留为 `CTA_Review`，安装目录则应与 `SKILL.md` 中的 Skill 名称 `cta-review` 一致。
 
+## 运行要求
+
+- 必需：Python 3.8 或更高版本。两份执行脚本只使用 Python 标准库，不需要安装第三方 Python 包。
+- 必需：能够读写本地 `.docx` 文件的运行环境；脚本直接处理 OOXML，不依赖 Microsoft Word COM，也不限定 Windows。
+- 可选：Microsoft Word、LibreOffice 或其他兼容工具，用于打开结果和进行视觉校验。缺少这些工具不影响结构校验，但必须说明未完成视觉渲染。
+- 可选：法律法规查询 MCP、法规数据库或联网检索工具。未配置时改用可获得的官方来源；仍无法核对时，将向使用者说明不确定点。
+
+---
 ## 快速使用方式
 
 在使用时，可以像这样提出任务：
@@ -81,11 +106,11 @@ macOS/Linux 可使用：
 请审核这份临床试验合同，并生成带修订痕迹和批注的 Word 版本。
 ```
 
-如果你的 Codex 环境已经安装了这个 Skill，也可以直接点选/引用 Skill；不需要把 README 或 SKILL.md 中的资源路径改成自己的绝对路径。
+如果你的 Codex 环境已经安装了这个 Skill，也可以直接点选/引用 Skill。
 
 建议同时说明：
 
-- 审核立场：申办方、研究机构方、CRO 方或中立视角。
+- 审核立场：申办者、研究机构方、CRO 方或中立视角。
 - 是否保留源文件既有修订和批注。
 - 是否需要审核汇总表。
 - 哪些问题希望直接修订，哪些问题只用批注提醒。
@@ -106,11 +131,11 @@ macOS/Linux 可使用：
 
 ## 使用前确认事项
 
-这份 Skill 可以要求 AI 在正式审核前先向使用者确认关键事项。是否能“弹出对话框”取决于运行环境：如果界面支持交互式确认框，可以让 AI 优先使用；如果不支持，AI 应在对话中列出问题并等待回复。
+这份 Skill 要求 AI 在正式审核前先向使用者确认关键事项。是否能“弹出对话框”取决于运行环境：如果界面支持交互式确认框，可以让 AI 优先使用；如果不支持，AI 应在对话中列出问题并等待回复。
 
 建议让 AI 在开始前确认：
 
-- 是否按申办方视角审核。
+- 是否按申办者视角审核。
 - 是否保留源文件已有修订和批注。
 - 修订者名称、批注作者名称和 Word 批注 initials 是否使用默认 `Legal`。
 - 本项目是否涉及 CRO。
@@ -118,16 +143,11 @@ macOS/Linux 可使用：
 - 项目事实不明确处是否以批注提醒为主。
 - 输出文件保存位置和命名方式。
 
-可以这样要求：
-
-```text
-在正式审核前，请先向我确认审核立场、既有修订/批注保留方式、修订者及批注作者名称、是否涉及CRO、是否涉及HGR或样本跨境安排，以及输出文件命名。确认后再生成修订版。
-```
-
+---
 ## 文件说明
 
 - `SKILL.md`：主工作流、审核视角、输出格式和修订纪律。
-- `clause-reference.md`：CTA 条款审核原则和少量示例措辞。
+- `clause-reference.md`：在 `SKILL.md` 已完成审核判断后使用的条款起草参考，包括常见原文模式、最小修订方式、备选措辞和使用边界。
 - `scripts/review_config_template.json`：修订和批注配置模板。
 - `scripts/apply_revisions.py`：OOXML 执行器，用于写入 Word 修订痕迹和批注。
 - `scripts/verify_docx.py`：基础 `.docx` 完整性校验脚本。
@@ -138,32 +158,33 @@ macOS/Linux 可使用：
 
 | 配置项 | 主要修改位置 | 说明 |
 |---|---|---|
-| 修订者名称 | `SKILL.md`、`scripts/review_config_template.json` | 默认值为 `Legal` |
-| 批注作者 initials | `scripts/apply_revisions.py` | 搜索 `w:initials="Legal"` |
-| 输出文件名规则 | `SKILL.md`、`scripts/apply_revisions.py` | 默认 `<原文件名>-LegalYYYYMMDD.docx` |
-| 审核立场 | `SKILL.md`、`clause-reference.md` | 默认偏申办方视角 |
+| 修订者及批注作者 | `scripts/review_config_template.json` 的 `author` | 默认值为 `Legal` |
+| 批注 initials | `scripts/review_config_template.json` 的 `initials` | 留空时自动继承 `author` |
+| 输出文件名标签 | `scripts/review_config_template.json` 的 `output_label` | 留空时自动继承 `author` |
+| 修订日期 | `scripts/review_config_template.json` 的 `date` | 留空时自动使用运行当天的 UTC 时间 |
+| 输出文件名规则 | `SKILL.md`、`scripts/apply_revisions.py` | 默认 `<原文件名>-<output_label>YYYYMMDD.docx` |
+| 审核立场 | `SKILL.md` | 默认偏申办者视角；如起草语言也需调整，再修改 `clause-reference.md` |
 | 常用条款示例 | `clause-reference.md` | 按个人或团队审核习惯维护 |
 | 批注/直接修订偏好 | `SKILL.md` 的修订分层、批注规范 | 决定哪些问题改正文，哪些只批注提醒 |
 
 如果不想手动找文件，可以直接让 AI 调整。例如：
 
 ```text
-请把这个 Skill 的默认修订者名称、批注作者名称和 initials 改为“XXX”，
-并同步检查 SKILL.md、scripts/review_config_template.json 和 scripts/apply_revisions.py。
+请把这个 Skill 的默认修订者名称和批注作者名称改为“XXX”，
+并在 scripts/review_config_template.json 中将 author 改为“XXX”；
+initials 和 output_label 保持为空，使其自动继承 author。
 ```
-
+---
 ## 使用前建议先调整的内容
-
-这份 Skill 的默认模式偏向“法律审核 + 最小颗粒度修订 + 必要事项批注提醒”。如果你的日常工作方式不同，建议优先调整以下内容。
 
 ### 1. 审核立场
 
-默认文本更接近申办方视角。如果你要改为研究机构方、CRO 方或中立审核视角，应同步修改：
+默认文本更接近申办者视角。如果你要改为研究机构方、CRO 方或中立审核视角，应同步修改：
 
 - `SKILL.md` 中的角色定位、核心原则、审核清单和合规红线。
-- `clause-reference.md` 中各条款的“审核目标”“修订原则”“使用边界”。
+- 如起草语言也需随立场变化，调整 `clause-reference.md`   中的“最小修订方式”“备选措辞”和“使用边界”。
 
-例如，同一赔偿条款在申办方视角下可能强调“排除研究机构/研究者自身过错”，在机构方视角下则可能强调“申办方不得将试验药物、方案设计或保险不足风险转嫁给机构”。
+例如，同一赔偿条款在申办者视角下可能强调“排除研究机构/主要研究者自身过错”，在机构方视角下则可能强调“申办者不得将试验药物、方案设计或保险不足风险转嫁给机构”。
 
 ### 2. 修订者名称和批注作者
 
@@ -173,30 +194,25 @@ macOS/Linux 可使用：
 "author": "Legal"
 ```
 
-如需永久改成你的名称，建议修改：
+如需永久改成你的名称，建议修改 `SKILL.md` 中的默认名称说明和 `scripts/review_config_template.json` 的 `author` 字段。每次实际运行时生成的修订配置 JSON 也应确认 `author` 是否正确。
 
-- `SKILL.md`：搜索 `Legal`，替换为你的默认修订者/批注作者名称。
-- `scripts/review_config_template.json`：修改 `author` 字段。
-- 每次实际运行时生成的修订配置 JSON：确认 `author` 字段是否已同步。
-
-Word 批注 initials 默认值为：
+Word 批注 initials 和默认输出标签可分别通过以下字段设置：
 
 ```text
-Legal
+"initials": "",
+"output_label": ""
 ```
 
-如需修改 initials，搜索并修改：
+留空时二者自动继承 `author`，因此只修改 `author` 就能同步修订者、批注作者、initials 和默认输出文件名。只有希望分别显示时，才需要单独填写这两个字段。
 
-- `scripts/apply_revisions.py` 中的 `w:initials="Legal"`。
-
-如果你希望每个项目使用不同修订者名称，也可以不改脚本默认值，而是在每次生成修订配置 JSON 时单独修改 `author`。
+`date` 留空时，执行器自动使用运行当天的 UTC 时间；需要固定修订时间时再填写 ISO 8601 时间，例如 `2026-06-06T00:00:00Z`。
 
 **更简单的方式是直接让AI帮你改**。可以这样提问：
 
 ```text
-请将这个 Skill 的默认修订者名称、批注作者名称和 Word 批注 initials 统一改为“你的名称”。
-请同步修改 SKILL.md、scripts/review_config_template.json 和 scripts/apply_revisions.py，
-并检查是否还有旧名称残留。
+请将这个 Skill 的默认修订者名称和批注作者名称统一改为“你的名称”。
+请同步修改 SKILL.md 和 scripts/review_config_template.json 的 author，
+保持 initials 和 output_label 为空以继承 author，并检查是否还有旧名称残留。
 ```
 
 如果你只想调整某一次合同审核的作者名称，也可以要求 AI 只修改本次生成的修订配置 JSON 中的 `author` 字段，不改 Skill 默认文件。
@@ -214,42 +230,41 @@ Legal
 如需调整默认做法，重点修改：
 
 - `SKILL.md` 中的“修订层级”“批注规范”“项目确认事项”相关内容。
-- `clause-reference.md` 中各主题的“修订原则”和“使用边界”。
+- `clause-reference.md` 中各主题的“最小修订方式”和“使用边界”。
 
 ## 如何个性化调整 clause-reference.md
 
-`clause-reference.md` 不是固定条款库，也不建议直接当作通用模板照搬。它的作用是告诉 AI：每类 CTA 条款通常应关注哪些风险、如何判断是否需要修订、什么情况下只做批注提醒。
+`SKILL.md` 的十项审核清单负责判断风险、决定是否修订及确定修订层级；`clause-reference.md` 不重复这些审核标准，只在已经作出审核判断后，帮助 AI 识别常见原文并生成最小范围的修订措辞。它不是固定条款库，也不应整段照搬。
 
 你可以这样调整：
 
-- 删除与你工作习惯不一致的示例措辞。
-- 将示例替换为你常用的修订语言。
+- 删除与你工作习惯不一致的备选措辞。
+- 将备选措辞替换为你常用的修订语言。
 - 按你的业务类型增加新主题，例如器械试验、IIT、中心实验室、SMO/CRC、样本出境等。
-- 为每个主题补充“什么时候不能套用该示例”，避免 AI 机械套模板。
+- 为每个主题说明“什么时候不能套用该示例”，避免 AI 机械套模板。
 
-`SKILL.md` 中的审核清单应与 `clause-reference.md` 的编号保持一致。例如 `clause-reference.md` 第 1 条是“受试者损害、赔偿与保险”，则 `SKILL.md` 审核清单和最终汇总表中的 §1 也应是同一主题。新增、删除或合并 reference 板块时，请同步调整 `SKILL.md` 的审核清单和汇总表。
+`SKILL.md` 中的审核清单应与 `clause-reference.md` 的编号保持一致。例如 `clause-reference.md` 第 1 条是“保险与试验参与者赔偿条款”，则 `SKILL.md` 审核清单和最终汇总表中的 §1 也应是同一主题。新增、删除或合并 reference 板块时，请同步调整（或告诉你的AI同步调整） `SKILL.md` 的审核清单和汇总表。
 
 ## 如何添加自己的常用条款示例
 
 建议保留以下结构：
 
 ```md
-### 主题名称
+## N. 主题名称
 
-**审核目标**
-说明该条款保护什么利益。
+**适用规则：** 遵循 `SKILL.md` §N；本节不另设审核标准。
 
-**常见风险信号**
-- 风险表述 1。
-- 风险表述 2。
+### 常见原文模式
+- 原文模式 1。
+- 原文模式 2。
 
-**修订原则**
-说明何时需要修订、修订方向是什么。
+### 最小修订方式
+说明如何只修改必要的词语、短语或句子。
 
-**示例措辞**
-`这里放你的常用示例措辞。`
+### 备选措辞
+`这里放你的常用备选措辞。`
 
-**使用边界**
+### 使用边界
 说明什么时候不能套用该示例。
 ```
 
@@ -261,8 +276,9 @@ Legal
 
 ```text
 请阅读这份/多份我已经修订过的 CTA，提取其中可复用的审核规则。
-请按“条款主题 / 常见风险信号 / 修订原则 / 示例措辞 / 使用边界”的格式整理，
-仅基于脱敏内容提取可复用规则，不保留只适用于单一项目的具体信息。
+请先将“是否修订、修订层级和审核理由”整理到 SKILL.md 的对应清单，
+再按“对应 SKILL 规则 / 常见原文模式 / 最小修订方式 / 备选措辞 / 使用边界”的格式整理起草参考，
+仅基于脱敏内容提取可复用内容，不保留只适用于单一项目的具体信息。
 ```
 
 提取后再人工筛选：
@@ -272,16 +288,16 @@ Legal
 - 删除只适用于单一项目的特殊谈判结果。
 - 把“必须直接修订”和“仅批注提醒”的场景区分开。
 
-整理完成后，可以将结果加入 `clause-reference.md`。
+整理完成后，将审核判断加入 `SKILL.md`，将起草示例加入 `clause-reference.md`。
 
 ## 如何调整审核风格
 
 常见可调整项包括：
 
-- 是否偏强申办方立场、机构方立场或中立立场。
+- 是否偏强申办者立场、机构方立场或中立立场。
 - 是否坚持最小颗粒度修订。
 - 是否默认保留源文件既有修订和批注。
-- 是否对保险、赔偿、付款、终止、发表、知识产权等条款采用更严格标准。
+- 是否对赔偿、付款、终止、知识产权等条款采用更严格标准。
 - 是否将项目确认事项统一写成批注。
 - 审核汇总表是否按板块展示，还是按风险等级展示。
 
@@ -295,26 +311,7 @@ Legal
 - 能替换短语时，不替换整段。
 - 能增加短限定语时，不插入完整模板条款。
 - 不通过删除整句再插入高度重复句子的方式制造修订痕迹。
-- 原文仅为 GCP 语境下的法律上、经济上的担保/保证时，不当然新增投保义务。
 - 源文件已有修订和批注时，除非用户明确要求，否则不接受、不拒绝、不删除。
-
-## 常见问题
-
-### 为什么不自动接受或拒绝源文件已有修订？
-
-源文件既有修订通常代表其他谈判方、内部同事或上一轮审核意见。自动接受、拒绝或删除这些痕迹，容易破坏谈判记录和责任链。因此本 Skill 默认保留既有修订和批注，只追加新的修订痕迹。
-
-### 为什么有些事项只批注，不直接修订？
-
-预算金额、保险单号、HGR 审批状态、CRO 委托安排、样本跨境路径等往往属于项目事实。AI 在缺少项目背景时不应替使用者作最终判断，因此默认通过批注提醒项目团队确认。
-
-### 为什么强调最小颗粒度修订？
-
-CTA 审核通常需要给对方清晰、可接受的修订痕迹。能改一个词就不替换整句，能改短语就不重写整段，可以降低谈判阻力，也更接近人工法律审核习惯。
-
-### clause-reference.md 能不能直接当条款模板使用？
-
-不建议。`clause-reference.md` 的作用是让 AI 理解审核方向和常见措辞，不是固定模板库。实际落地到合同正文时，应结合原文做局部、上下文一致的修订。
 
 ## 验证方式（使用前测试）
 
@@ -328,9 +325,3 @@ CTA 审核通常需要给对方清晰、可接受的修订痕迹。能改一个�
 - 修订痕迹是否足够局部、清晰、可读。
 - 审核汇总表是否与实际修订一致。
 - 示例条款是否被过度套用。
-
-可运行基础校验：
-
-```bash
-python scripts/verify_docx.py <output.docx>
-```
